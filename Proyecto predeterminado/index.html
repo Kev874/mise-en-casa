@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Mise en Casa: elige los ingredientes que tienes en casa y descubre qué recetas puedes cocinar hoy." />
+  <title>Mise en Casa — cocina con lo que hay</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/estilos.css" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥘</text></svg>"
+  />
+</head>
+<body>
+  <!-- Fondos decorativos suaves -->
+  <div class="fondo" aria-hidden="true">
+    <span class="mancha mancha--naranja"></span>
+    <span class="mancha mancha--verde"></span>
+    <span class="mancha mancha--amarilla"></span>
+  </div>
+
+  <header class="cabecera">
+    <a class="marca" href="#" aria-label="Mise en Casa, inicio">
+      <span class="marca__icono" aria-hidden="true">🥘</span>
+      <span class="marca__texto">Mise&nbsp;en&nbsp;Casa</span>
+    </a>
+
+    <div class="cabecera__acciones">
+      <span class="etiqueta-cocina" aria-hidden="true">Tu cocina, tu receta</span>
+    </div>
+  </header>
+
+  <main class="contenido" id="vista-ingredientes">
+    <section class="hero" aria-labelledby="titulo-principal">
+      <p class="hero__saludo">
+        <span aria-hidden="true">👋</span> Hola, cocinero
+      </p>
+
+      <h1 class="hero__titulo" id="titulo-principal">
+        Mise en <span class="resaltado">Casa</span>
+      </h1>
+
+      <p class="hero__subtitulo">
+        Marca los ingredientes que tienes a mano y te contamos qué puedes
+        preparar hoy, sin salir de compras.
+      </p>
+
+      <div class="hero__pista">
+        <span class="hero__pista-icono" aria-hidden="true">✨</span>
+        Toca un ingrediente para seleccionarlo
+      </div>
+    </section>
+
+    <section class="ejemplos" aria-labelledby="titulo-ejemplos">
+      <div class="ejemplos__cabecera">
+        <div>
+          <p class="ejemplos__eyebrow">Demo rápida</p>
+          <h2 class="ejemplos__titulo" id="titulo-ejemplos">Ejemplos dinámicos</h2>
+        </div>
+        <p class="ejemplos__ayuda">
+          Elige un caso y cargamos los ingredientes por ti. Ideal para ver
+          resultados en cinco segundos.
+        </p>
+      </div>
+      <div class="ejemplos__grid" id="lista-ejemplos"></div>
+    </section>
+
+    <section class="ingredientes" aria-labelledby="titulo-ingredientes">
+      <div class="ingredientes__encabezado">
+        <h2 class="ingredientes__titulo" id="titulo-ingredientes" tabindex="-1">¿Qué hay en tu cocina?</h2>
+        <button class="boton-limpiar" id="boton-limpiar" type="button" hidden>
+          Limpiar todo
+        </button>
+      </div>
+
+      <div class="buscador" role="search">
+        <label class="buscador__etiqueta" for="buscador-ingredientes">
+          Busca un ingrediente
+        </label>
+        <div class="buscador__campo">
+          <span class="buscador__icono" aria-hidden="true">🔍</span>
+          <input
+            class="buscador__input"
+            id="buscador-ingredientes"
+            type="search"
+            placeholder="Ej. tomate, patata, pollo…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="lista-ingredientes"
+            aria-describedby="buscador-estado"
+            aria-keyshortcuts="/"
+          />
+          <button
+            class="buscador__limpiar"
+            id="buscador-limpiar"
+            type="button"
+            aria-label="Borrar la búsqueda"
+            hidden
+          >
+            ✕
+          </button>
+        </div>
+        <p class="buscador__estado" id="buscador-estado" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Las categorías y los ingredientes se generan con JavaScript -->
+      <div id="lista-ingredientes" class="lista-ingredientes"></div>
+      <p class="buscador__vacio" id="buscador-vacio" hidden>
+        No encontramos ese ingrediente. Prueba con otra palabra o
+        <button class="buscador__enlace" id="buscador-vacio-limpiar" type="button">
+          mira la lista completa
+        </button>.
+      </p>
+    </section>
+  </main>
+
+  <!-- Pantalla de sugerencias de recetas -->
+  <main class="contenido vista-recetas" id="vista-recetas" hidden>
+    <button class="volver" id="btn-volver-ingredientes" type="button">
+      <span aria-hidden="true">←</span>
+      Volver a ingredientes
+    </button>
+
+    <header class="resultados__cabecera">
+      <p class="resultados__saludo">
+        <span aria-hidden="true">🍽️</span> Sugerencias para hoy
+      </p>
+
+      <h1 class="resultados__titulo" id="titulo-recetas" tabindex="-1">
+        Recetas con <span class="resaltado">lo que hay</span>
+      </h1>
+
+      <p class="resultados__intro" id="resumen-recetas" aria-live="polite"></p>
+
+      <div
+        class="chips-seleccion"
+        id="chips-seleccion"
+        role="list"
+        aria-label="Ingredientes que has seleccionado"
+      ></div>
+    </header>
+
+    <div
+      class="filtros-recetas"
+      id="filtros-recetas"
+      role="group"
+      aria-label="Filtrar recetas"
+    >
+      <button
+        class="filtro-recetas"
+        type="button"
+        data-filtro="todas"
+        aria-pressed="true"
+      >
+        Todas
+      </button>
+      <button
+        class="filtro-recetas"
+        type="button"
+        data-filtro="listas"
+        aria-pressed="false"
+      >
+        Listas (100%)
+      </button>
+      <button
+        class="filtro-recetas"
+        type="button"
+        data-filtro="favoritas"
+        aria-pressed="false"
+      >
+        <span class="filtro-recetas__corazon" aria-hidden="true">♥</span>
+        Favoritas
+        <span class="filtro-recetas__cuenta" id="cuenta-favoritas">0</span>
+      </button>
+    </div>
+
+    <div class="grid-recetas lista-recetas" id="lista-recetas"></div>
+  </main>
+
+  <!-- Detalle de una receta -->
+  <main class="contenido vista-detalle" id="vista-detalle-receta" hidden>
+    <div class="detalle__barra">
+      <button class="volver" id="btn-volver-recetas-detalle" type="button">
+        <span aria-hidden="true">←</span>
+        Volver a recetas
+      </button>
+      <button class="volver volver--suave" id="btn-detalle-ingredientes" type="button">
+        <span aria-hidden="true">🥕</span>
+        Volver a ingredientes
+      </button>
+    </div>
+
+    <article class="detalle">
+      <div class="detalle__portada" id="detalle-portada">
+        <img
+          id="detalle-imagen"
+          alt=""
+          onerror="this.closest('.detalle__portada').classList.add('detalle__portada--vacia'); this.style.display='none';"
+        />
+        <button
+          class="boton-favorito boton-favorito--grande"
+          id="btn-detalle-favorito"
+          type="button"
+          aria-pressed="false"
+        >
+          <span class="boton-favorito__icono" aria-hidden="true">♡</span>
+          <span class="boton-favorito__texto">Guardar</span>
+        </button>
+      </div>
+
+      <div class="detalle__cuerpo">
+        <p class="detalle__eyebrow">
+          <span aria-hidden="true">🍲</span> Detalle de la receta
+        </p>
+
+        <h1 class="detalle__titulo" id="detalle-titulo" tabindex="-1"></h1>
+        <p class="detalle__descripcion" id="detalle-descripcion"></p>
+
+        <ul class="detalle__meta">
+          <li>
+            <span aria-hidden="true">⏱</span>
+            <span id="detalle-tiempo"></span>
+          </li>
+          <li>
+            <span aria-hidden="true">👩‍🍳</span>
+            <span id="detalle-dificultad"></span>
+          </li>
+          <li>
+            <span aria-hidden="true">🍽️</span>
+            <span id="detalle-porciones"></span>
+          </li>
+          <li class="detalle__meta-badge">
+            <span id="detalle-badge"></span>
+          </li>
+        </ul>
+
+        <p
+          class="detalle__estado"
+          id="detalle-estado"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <div
+          class="detalle__progreso"
+          id="detalle-progreso"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Coincidencia con tus ingredientes"
+        >
+          <span id="detalle-progreso-relleno"></span>
+        </div>
+
+        <button class="boton-cocinar" id="btn-detalle-cocinar" type="button">
+          <span>Cocinar paso a paso</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <section class="detalle__ingredientes" aria-labelledby="titulo-tengo">
+          <div class="detalle__columna">
+            <h2 class="detalle__subtitulo" id="titulo-tengo">
+              <span aria-hidden="true">✅</span> Ingredientes que tienes
+              <span class="detalle__cuenta" id="detalle-cuenta-tengo"></span>
+            </h2>
+            <ul class="detalle__lista" id="detalle-tengo"></ul>
+          </div>
+
+          <div class="detalle__columna">
+            <h2 class="detalle__subtitulo" id="titulo-faltan">
+              <span aria-hidden="true">🧺</span> Ingredientes que te faltan
+              <span class="detalle__cuenta" id="detalle-cuenta-faltan"></span>
+            </h2>
+            <ul class="detalle__lista" id="detalle-faltan"></ul>
+          </div>
+        </section>
+
+        <p class="detalle__basicos" id="detalle-basicos"></p>
+      </div>
+    </article>
+  </main>
+
+  <!-- Modo cocina: paso a paso -->
+  <main class="contenido vista-cocina" id="vista-cocina" hidden>
+    <button class="volver" id="boton-volver-recetas" type="button">
+      <span aria-hidden="true">←</span>
+      Recetas
+    </button>
+
+    <header class="cocina__cabecera">
+      <div class="cocina__portada" id="cocina-portada">
+        <img
+          id="cocina-imagen"
+          alt=""
+          onerror="this.closest('.cocina__portada').classList.add('cocina__portada--vacia'); this.style.display='none';"
+        />
+        <span class="cocina__sello">
+          <span aria-hidden="true">⏱</span>
+          <span id="cocina-tiempo"></span>
+        </span>
+      </div>
+
+      <div class="cocina__presentacion">
+        <p class="cocina__eyebrow">
+          <span aria-hidden="true">🔥</span> Modo cocina
+        </p>
+
+        <h1 class="cocina__titulo" id="cocina-titulo" tabindex="-1"></h1>
+        <p class="cocina__descripcion" id="cocina-descripcion"></p>
+
+        <div class="cocina__meta">
+          <span>
+            <span aria-hidden="true">👩‍🍳</span>
+            <span id="cocina-dificultad"></span>
+          </span>
+          <span>
+            <span aria-hidden="true">🍽️</span>
+            Para <span id="cocina-porciones"></span>
+          </span>
+        </div>
+
+        <button
+          class="cocina__consejos"
+          id="boton-consejos"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          <span aria-hidden="true">✨</span>
+          Consejos de cocina
+        </button>
+
+        <div class="progreso">
+          <div class="progreso__texto">
+            <span id="progreso-texto">0 de 0 pasos completados</span>
+            <span id="progreso-porcentaje">0%</span>
+          </div>
+          <div
+            class="progreso__barra"
+            id="progreso-barra"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="Progreso de la receta"
+          >
+            <span id="progreso-relleno"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section
+      class="consejos-receta"
+      id="consejos-receta"
+      aria-labelledby="titulo-consejos-receta"
+      hidden
+    >
+      <h2 class="consejos-receta__titulo" id="titulo-consejos-receta">
+        <span aria-hidden="true">💡</span> Consejos de la casa
+      </h2>
+      <ul class="consejos-receta__lista" id="lista-consejos-receta"></ul>
+    </section>
+
+    <section class="cocina__pasos" aria-labelledby="titulo-pasos">
+      <h2 class="cocina__subtitulo" id="titulo-pasos">Paso a paso</h2>
+      <p class="cocina__ayuda">
+        Avanza con los botones o salta al paso que quieras. Marca cada paso al
+        terminarlo: cada uno incluye una guía visual y un vídeo de apoyo, y los
+        temporizadores te avisan cuando el tiempo está listo.
+      </p>
+
+      <nav class="pasos-nav" id="pasos-nav" aria-label="Navegación por los pasos">
+        <div class="pasos-nav__cabecera">
+          <span class="pasos-nav__contador" id="paso-contador" aria-live="polite">
+            Paso 1 de 1
+          </span>
+          <div
+            class="pasos-nav__indice"
+            id="pasos-indice"
+            role="group"
+            aria-label="Saltar a un paso"
+          ></div>
+        </div>
+
+        <div class="pasos-nav__acciones">
+          <button class="pasos-nav__boton" id="btn-paso-anterior" type="button">
+            <span aria-hidden="true">←</span> Paso anterior
+          </button>
+          <button
+            class="pasos-nav__boton pasos-nav__boton--principal"
+            id="btn-paso-siguiente"
+            type="button"
+          >
+            Siguiente paso <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </nav>
+
+      <ol class="pasos" id="lista-pasos"></ol>
+    </section>
+  </main>
+
+  <!-- Barra flotante con el contador -->
+  <aside class="barra-flotante" id="barra-flotante" aria-label="Resumen de tu selección">
+    <div class="barra-flotante__info">
+      <span class="contador" id="contador" aria-hidden="true">0</span>
+      <span class="barra-flotante__texto" id="texto-seleccion" role="status" aria-live="polite">
+        Elige tus ingredientes
+      </span>
+    </div>
+
+    <button class="barra-flotante__boton" id="boton-recetas" type="button">
+      Ver recetas
+      <span aria-hidden="true">→</span>
+    </button>
+  </aside>
+
+  <!-- Aviso emergente -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <footer class="pie">
+    <p>Hecho con cariño, para cocinar con lo que hay en casa. <span aria-hidden="true">🧡</span></p>
+  </footer>
+
+  <!-- Felicitación al completar la receta -->
+  <dialog class="festejo" id="festejo" aria-labelledby="festejo-titulo">
+    <div class="festejo__caja">
+      <span class="festejo__confeti festejo__confeti--1" aria-hidden="true">🎉</span>
+      <span class="festejo__confeti festejo__confeti--2" aria-hidden="true">✨</span>
+      <span class="festejo__confeti festejo__confeti--3" aria-hidden="true">🥳</span>
+
+      <button
+        class="festejo__cerrar"
+        id="boton-cerrar-festejo"
+        type="button"
+        aria-label="Cerrar felicitación"
+      >
+        ×
+      </button>
+
+      <span class="festejo__emoji" aria-hidden="true">🍽️</span>
+      <p class="festejo__eyebrow">Receta completada</p>
+      <h2 class="festejo__titulo" id="festejo-titulo">¡Plato listo!</h2>
+      <p class="festejo__texto">
+        Buen provecho 🍽️ Has cocinado <strong id="festejo-receta"></strong> de
+        principio a fin.
+      </p>
+      <button class="boton-inicio" id="boton-inicio" type="button">
+        Volver al inicio
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Vídeo de apoyo de un paso -->
+  <div class="video-modal" id="video-modal" hidden>
+    <div class="video-modal__fondo" data-cerrar-video></div>
+    <div
+      class="video-modal__caja"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="video-modal-titulo"
+    >
+      <header class="video-modal__cabecera">
+        <div class="video-modal__textos">
+          <p class="video-modal__etiqueta">Vídeo de apoyo</p>
+          <h2 class="video-modal__titulo" id="video-modal-titulo"></h2>
+        </div>
+        <button
+          class="video-modal__cerrar"
+          id="video-modal-cerrar"
+          type="button"
+          aria-label="Cerrar vídeo"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="video-modal__marco" id="video-modal-marco"></div>
+
+      <p class="video-modal__pie" id="video-modal-pie"></p>
+    </div>
+  </div>
+
+  <!-- Asistente de cocina: consejos contextuales sin salir de la receta -->
+  <div class="ia-modal" id="ia-modal" hidden>
+    <div class="ia-modal__fondo" data-cerrar-ia></div>
+    <div
+      class="ia-modal__caja"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ia-titulo"
+    >
+      <header class="ia-modal__cabecera">
+        <div class="ia-modal__textos">
+          <p class="ia-modal__etiqueta">Tu ayudante de cocina</p>
+          <h2 class="ia-modal__titulo" id="ia-titulo">Consejos de cocina</h2>
+        </div>
+        <button
+          class="ia-modal__cerrar"
+          id="ia-cerrar"
+          type="button"
+          aria-label="Cerrar consejos"
+        >
+          ✕
+        </button>
+      </header>
+
+      <p class="ia-modal__contexto" id="ia-contexto"></p>
+
+      <div
+        class="ia-sugerencias"
+        id="ia-sugerencias"
+        aria-label="Preguntas sugeridas"
+      ></div>
+
+      <form class="ia-form" id="ia-form">
+        <label class="visualmente-oculto" for="ia-pregunta">
+          Escribe tu duda de cocina
+        </label>
+        <textarea
+          class="ia-form__campo"
+          id="ia-pregunta"
+          rows="2"
+          maxlength="400"
+          placeholder="Ej. ¿Cómo lo adapto para 2 personas?"
+        ></textarea>
+        <button class="ia-form__enviar" id="ia-enviar" type="submit">
+          Preguntar
+        </button>
+      </form>
+
+      <div class="ia-respuesta" id="ia-respuesta" role="status" aria-live="polite">
+        <p class="ia-respuesta__vacia">
+          Pregúntame por sustituciones, tiempos, cantidades o cómo evitar que
+          algo se quede seco. Te respondo al momento con esta receta en mente.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/recetas.js"></script>
+  <script src="./js/ejemplos.js"></script>
+  <script src="./js/consejos.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
